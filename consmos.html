@@ -33,6 +33,7 @@ b{font-weight:600}
   var q=new URLSearchParams(location.search), r=q.get("r")||"", label=q.get("label")||"", msg=q.get("msg")||"", estado=q.get("estado")||"";
   var T={
     publicada:{c:"ok",chip:"Publicada",t:"Lista China publicada",m:"La vigencia <b>"+esc(label)+"</b> ya es la actual. La app la toma en su siguiente publicación de ofertas (cada pocos minutos)."},
+    recosteo:{c:"ok",chip:"Aplicado",t:"Costos de hoy aplicados",m:"La lista China ya tiene los costos de hoy del Cost Master ("+esc(msg||"0")+" productos actualizados). La app los toma en su siguiente publicación de ofertas (cada pocos minutos)."},
     descartada:{c:"no",chip:"Descartada",t:"Borrador descartado",m:"Se borró la vigencia en borrador. La lista vigente no cambió. El archivo de Consmos sigue guardado."},
     ya:{c:"ya",chip:"Ya atendida",t:"Esta lista ya fue atendida",m:"Está <b>"+esc(estado||"atendida")+"</b>"+(msg?" desde "+esc(msg)+" UTC":"")+". No se hizo nada."},
     invalida:{c:"no",chip:"Liga no válida",t:"Liga no válida",m:"La liga no es válida o ya caducó. Pide una nueva desde la Matriz."},
