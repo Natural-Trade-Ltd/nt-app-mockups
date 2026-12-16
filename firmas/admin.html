@@ -96,6 +96,15 @@ select.campo{width:auto}
 .dir label{display:flex;gap:6px;align-items:center;font-size:12.5px;cursor:pointer;white-space:nowrap}
 .mail{font-family:var(--mono);font-size:12.5px;overflow-wrap:anywhere}
 .pv{background:var(--mail);color:#202124;border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto}
+.ban{display:grid;grid-template-columns:220px minmax(0,1fr) auto;gap:10px 16px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.ban img{width:220px;height:auto;border-radius:6px;border:1px solid var(--line);display:block}
+.ban .lin{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:13px}
+.ban .lin label{display:flex;gap:6px;align-items:center;cursor:pointer;white-space:nowrap}
+.ban .campo{border-color:var(--line);width:auto}
+.ban .campo.largo{flex:1 1 220px}
+.ban .fin{display:grid;gap:8px;justify-items:end}
+.chip button{border:0;background:transparent;padding:0 0 0 2px;cursor:pointer;color:inherit;line-height:1}
+@media (max-width:820px){.ban{grid-template-columns:minmax(0,1fr)}.ban .fin{justify-items:start}}
 .log{display:grid}
 .log-i{display:grid;grid-template-columns:92px 12px minmax(0,1fr);gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
 .log-i:last-child{border-bottom:0}
@@ -149,8 +158,23 @@ input[type=search]{background:var(--field);border:1px solid var(--line);border-r
     <div class="grid4">
       <div class="card"><h3>Conexión con Google</h3><p class="small muted">Revisa la llave y los tres permisos. Solo lee.</p><div><button class="btn ghost" data-accion="probar" type="button">Probar conexión</button></div><div id="r-probar" hidden></div></div>
       <div class="card"><h3>Directorio de Workspace</h3><p class="small muted">Trae cuentas nuevas, puestos y alias. No pisa lo capturado. Los alias entran apagados.</p><div><button class="btn ghost" data-accion="importar" type="button">Importar cuentas</button></div><div id="r-importar" hidden></div></div>
-      <div class="card"><h3>Firmas de hoy (WiseStamp)</h3><p class="small muted">Lee la firma que cada persona tiene hoy en Gmail y toma el puesto si falta. Solo lee.</p><div><button class="btn ghost" data-accion="leer_firmas" type="button">Leer firmas actuales</button></div><div id="r-leer_firmas" hidden></div></div>
+      <div class="card"><h3>Respaldo de las firmas de hoy</h3><p class="small muted">Guarda la firma que cada dirección tiene hoy en Gmail (WiseStamp), para poder regresarla. Solo lee.</p><p class="small" id="respaldo-texto"></p><div><button class="btn ghost" data-accion="leer_firmas" type="button">Respaldar firmas de hoy</button></div><div id="r-leer_firmas" hidden></div></div>
       <div class="card"><h3>Antes de enviar</h3><p class="small muted">Qué firmas cambiarían y cuáles se detienen por datos faltantes. No toca Gmail.</p><div><button class="btn ghost" data-accion="revisar" type="button">Ver qué cambiaría</button></div><div id="r-revisar" hidden></div></div>
+    </div>
+
+    <div class="card">
+      <div class="row"><div style="margin-right:auto"><h3>Banners</h3><p class="small muted">Salen debajo de la firma entre las dos fechas. Si a alguien le tocan dos, gana el de la persona, luego el de la marca y al final el de todos. El diseño «Compacta» no lleva banner.</p></div><button class="btn ghost" type="button" id="ban-nuevo">Agregar banner</button></div>
+      <form id="ban-form" class="datos" hidden>
+        <label class="ctl">Imagen<input class="campo" type="file" id="bn-archivo" accept="image/png,image/jpeg,image/webp,image/gif" required></label>
+        <label class="ctl">Nombre<input class="campo" id="bn-nombre" maxlength="80" placeholder="Feliz Navidad 2026" required></label>
+        <label class="ctl">Desde<input class="campo" type="date" id="bn-desde" required></label>
+        <label class="ctl">Hasta<input class="campo" type="date" id="bn-hasta" required></label>
+        <label class="ctl">Liga al dar clic (opcional)<input class="campo" type="url" id="bn-liga" placeholder="https://"></label>
+        <label class="ctl">Para<select class="campo" id="bn-para"></select></label>
+        <div style="align-self:end"><button class="btn" id="bn-guardar">Guardar banner</button></div>
+      </form>
+      <div id="ban-msg" hidden></div>
+      <div id="banners"></div>
     </div>
 
     <div class="card" style="padding:0;overflow:hidden;gap:0">
@@ -215,6 +239,9 @@ function pintar(e) {
     : modo === 'piloto' ? `Se enviarán ${enPiloto.length} ${enPiloto.length === 1 ? 'firma' : 'firmas'} del piloto.`
     : `Se enviarán ${conFirma.length} firmas.`;
   $('resumen').innerHTML = `<span class="chip"><b class="tnum">${activas.length}</b>&nbsp;personas activas</span><span class="chip"><b class="tnum">${conFirma.length}</b>&nbsp;direcciones con firma</span><span class="chip ${enPiloto.length ? 'ok' : ''}"><b class="tnum">${enPiloto.length}</b>&nbsp;en piloto</span>${faltan ? `<span class="chip alerta">${faltan} sin nombre o puesto</span>` : ''}`;
+  const resp = e.respaldos || [];
+  $('respaldo-texto').textContent = resp.length ? `Hay respaldo de ${new Set(resp.map(r => r.correo)).size} direcciones. El último: ${fecha(resp[0].tomado)}.` : 'Todavía no hay respaldo.';
+  pintarBanners();
   pintarTabla();
   $('bitacora').innerHTML = (e.bitacora || []).slice(0, 25).map(b => `<div class="log-i"><time>${fecha(b.t)}</time><span class="dot ${esc(b.tipo)}"></span><span>${esc(b.texto)}${b.actor ? ` <span class="small muted">· ${esc(b.actor)}</span>` : ''}</span></div>`).join('') || '<p class="muted">Sin actividad.</p>';
 }
@@ -225,6 +252,55 @@ function estadoGmail(d) {
   if (d.en_gmail === false) return '<span class="chip alerta" title="Hay que darlo de alta como «Enviar como» en Gmail">No está como «Enviar como»</span>';
   if (d.sincronizada) return `<span class="chip ok">${fecha(d.sincronizada)}</span>`;
   return '<span class="small muted">Todavía no</span>';
+}
+
+const campanasDe = () => [...(estado.campanas || [])].sort((a, b) => b.desde.localeCompare(a.desde) || a.nombre.localeCompare(b.nombre));
+function pintarBanners() {
+  const hoy = estado.hoy;
+  $('bn-para').innerHTML = `<option value="todos">Todos</option>` + estado.marcas.map(m => `<option value="marca:${m.id}">${esc(m.nombre)}</option>`).join('');
+  $('banners').innerHTML = campanasDe().map(c => {
+    const activo = c.desde <= hoy && hoy <= c.hasta;
+    const est = activo ? '<span class="chip ok">Activo hoy</span>' : hoy < c.desde ? '<span class="chip info">Programado</span>' : '<span class="chip">Terminado</span>';
+    const casilla = (v, txt) => `<label><input type="checkbox" class="check" data-c="${c.id}" data-para="${v}"${c.para.includes(v) ? ' checked' : ''}> ${esc(txt)}</label>`;
+    const gente = c.para.filter(x => x.startsWith('persona:')).map(x => { const p = estado.personas.find(o => 'persona:' + o.id === x); return `<span class="chip ok">${esc(p?.nombre || 'Persona que ya no está')}<button type="button" data-c="${c.id}" data-sacar="${x}" aria-label="Quitar a ${esc(p?.nombre || '')}">×</button></span>`; }).join('');
+    const libres = estado.personas.filter(p => p.activa && !c.para.includes('persona:' + p.id)).sort((a, b) => a.nombre.localeCompare(b.nombre));
+    return `<div class="ban"><img src="${esc(estado.base + c.imagen)}" alt="${esc(c.nombre)}" width="${c.ancho}" height="${c.alto}">
+      <div style="display:grid;gap:8px">
+        <div class="lin"><input class="campo largo" data-c="${c.id}" data-ck="nombre" value="${esc(c.nombre)}" aria-label="Nombre del banner"><label>Desde <input class="campo" type="date" data-c="${c.id}" data-ck="desde" value="${c.desde}"></label><label>Hasta <input class="campo" type="date" data-c="${c.id}" data-ck="hasta" value="${c.hasta}"></label></div>
+        <div class="lin"><input class="campo largo" type="url" data-c="${c.id}" data-ck="liga" value="${esc(c.liga)}" placeholder="Liga al dar clic (opcional)" aria-label="Liga del banner"></div>
+        <div class="lin"><span class="muted">Para:</span>${casilla('todos', 'Todos')}${estado.marcas.map(m => casilla('marca:' + m.id, m.nombre)).join('')}${gente}<select class="campo" data-c="${c.id}" data-meter="1" aria-label="Agregar persona"><option value="">+ Persona</option>${libres.map(p => `<option value="persona:${p.id}">${esc(p.nombre || p.correo)}</option>`).join('')}</select></div>
+      </div>
+      <div class="fin">${est}<button class="btn ghost sm" type="button" data-quitar-ban="${c.id}">Quitar</button></div></div>`;
+  }).join('') || '<p class="muted">No hay banners.</p>';
+}
+function avisoBan(html, mal) { const c = $('ban-msg'); c.hidden = false; c.innerHTML = `<div class="${mal ? 'err' : 'res'}">${html}</div>`; }
+async function guardarBan(id, campos) {
+  try {
+    await app.llamar('firmas-admin', { accion: 'guardar', tipo: 'campana', id, campos });
+    Object.assign(estado.campanas.find(c => c.id === id), campos); pintarBanners();
+    avisoBan('Guardado. Se verá en los correos cuando des «Enviar firmas a Gmail».');
+  } catch (err) { avisoBan(esc(err.message), true); pintarBanners(); }
+}
+/** Deja la imagen lista para correo: 560 px de ancho en pantalla (1120 px reales) y en JPG. Los GIF se suben tal cual. */
+async function prepararImagen(archivo) {
+  const url = URL.createObjectURL(archivo);
+  try {
+    const img = new Image(); img.src = url; await img.decode();
+    const ancho = Math.min(560, img.naturalWidth), alto = Math.round(img.naturalHeight * ancho / img.naturalWidth);
+    if (alto > 400) throw new Error('La imagen es muy alta para una firma. Usa una horizontal, por ejemplo de 2000 × 667.');
+    if (alto < 20 || ancho < 100) throw new Error('La imagen es muy chica para un banner.');
+    let blob = archivo, ext = 'gif';
+    if (archivo.type !== 'image/gif') {
+      const w = Math.min(1120, img.naturalWidth), h = Math.round(img.naturalHeight * w / img.naturalWidth);
+      const lienzo = Object.assign(document.createElement('canvas'), { width: w, height: h }); const x = lienzo.getContext('2d');
+      x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, w, h);
+      blob = await new Promise(ok => lienzo.toBlob(ok, 'image/jpeg', .88)); ext = 'jpg';
+    }
+    if (blob.size > 2 * 1024 * 1024) throw new Error('La imagen pesa más de 2 MB.');
+    const base64 = await new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = mal; r.readAsDataURL(blob); });
+    return { base64, ancho, alto, ext, tipo: ext === 'gif' ? 'image/gif' : 'image/jpeg' };
+  } catch (e) { throw e instanceof Error && e.name === 'Error' ? e : new Error('No se pudo leer esa imagen.'); }
+  finally { URL.revokeObjectURL(url); }
 }
 
 function pintarTabla() {
@@ -275,7 +351,7 @@ function fila(p) {
       <label class="ctl">Arriba va<select class="campo" data-d="${d.id}" data-k="orden_logos"${otra ? '' : ' disabled'}><option value="principal"${d.orden_logos !== 'acompanante' ? ' selected' : ''}>${esc(marcaNombre(d.marca_id))}</option>${otra ? `<option value="acompanante"${d.orden_logos === 'acompanante' ? ' selected' : ''}>${esc(otra.nombre)}</option>` : ''}</select></label>
       <label><input type="checkbox" class="check" data-d="${d.id}" data-k="incluir"${d.incluir !== false ? ' checked' : ''}> Lleva firma</label>
       <label><input type="checkbox" class="check" data-d="${d.id}" data-k="en_piloto"${d.en_piloto ? ' checked' : ''}> Piloto</label>
-      <div class="acciones"><button class="btn ghost sm" type="button" data-vista="${d.id}">Vista previa</button><button class="btn sm" type="button" data-enviar="${d.id}">Enviar esta firma</button></div>
+      <div class="acciones"><button class="btn ghost sm" type="button" data-vista="${d.id}">Vista previa</button>${(estado.respaldos || []).some(r => r.correo === d.correo) ? `<button class="btn ghost sm" type="button" data-regresar="${d.id}" title="Pone otra vez en Gmail la firma respaldada y apaga «Lleva firma»">Regresar la anterior</button>` : ''}<button class="btn sm" type="button" data-enviar="${d.id}">Enviar esta firma</button></div>
       <div class="ofis">${ofis.length ? 'Dirección en la firma: ' + ofis.map(o => `<label><input type="checkbox" class="check" data-d="${d.id}" data-ofi="${o.id}"${(d.oficinas || []).includes(o.id) ? ' checked' : ''}> ${esc(o.etiqueta)} · ${esc(o.texto)}</label>`).join('') : 'Esta marca no tiene direcciones de oficina capturadas.'}</div>
       <div class="msg" id="msg-${d.id}" hidden></div>
       <div class="pv" id="pv-${d.id}" hidden style="flex-basis:100%"></div>
@@ -292,22 +368,39 @@ function fila(p) {
 
 const lineas = pares => `<div class="res">${pares.map(([k, v]) => `<div class="l"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('')}</div>`;
 
+/** Parte el trabajo en tandas para que el servidor nunca se quede sin tiempo; suma los resultados */
+async function porTandas(nombre, boton) {
+  const con = new Set(estado.direcciones.filter(d => d.incluir !== false && (nombre !== 'sincronizar' || estado.ajustes.modo !== 'piloto' || d.en_piloto)).map(d => d.persona_id));
+  const ids = estado.personas.filter(p => p.activa && (nombre === 'leer_firmas' || con.has(p.id))).map(p => p.id);
+  const total = {}; const TANDA = 8;
+  for (let i = 0; i < ids.length; i += TANDA) {
+    boton.textContent = `Trabajando… ${i} de ${ids.length}`;
+    const r = await app.llamar('firmas-sync', { accion: nombre, personas: ids.slice(i, i + TANDA), motivo: nombre === 'sincronizar' ? 'Envío desde el panel' : undefined });
+    for (const [k, v] of Object.entries(r)) total[k] = typeof v === 'number' ? (total[k] || 0) + v : Array.isArray(v) ? [...(total[k] || []), ...v] : v;
+  }
+  if (!ids.length) throw new Error(nombre === 'sincronizar' ? 'No hay direcciones marcadas para enviar.' : 'No hay personas activas.');
+  return total;
+}
+
 async function accion(nombre, boton) {
   const caja = $('r-' + nombre); boton.disabled = true; const txt = boton.textContent; boton.textContent = 'Trabajando…';
   caja.hidden = false; caja.innerHTML = '';
   try {
-    const r = await app.llamar('firmas-sync', { accion: nombre, motivo: nombre === 'sincronizar' ? 'Envío desde el panel' : undefined });
+    const apagado = nombre === 'sincronizar' && estado.ajustes.modo === 'apagado';
+    if (apagado) throw new Error('El sistema está apagado. Cambia el interruptor a «Piloto» o «Todos».');
+    const r = nombre === 'sincronizar' || nombre === 'leer_firmas' ? await porTandas(nombre, boton) : await app.llamar('firmas-sync', { accion: nombre });
     if (nombre === 'probar') {
       caja.innerHTML = r.llave === false ? '<div class="err">Todavía no está la llave de Google.</div>' : lineas([['Directorio', r.directorio], ['Gmail', r.gmail], ['Firmas de alias', r.alias]]);
     } else if (nombre === 'importar') {
       caja.innerHTML = lineas([['Cuentas', r.cuentas], ['Nuevas', r.nuevas], ['Actualizadas', r.actualizadas], ['Bajas', r.bajas], ['Alias nuevos', `${r.alias_nuevos} (entran apagados)`], ['Conflictos', r.conflictos.length ? r.conflictos.join(', ') : 'ninguno']]);
     } else if (nombre === 'leer_firmas') {
-      caja.innerHTML = lineas([['Leídas', r.leidas], ['Puestos tomados', r.puestos ? `${r.puestos}: ${r.llenados.map(x => x.correo.split('@')[0] + ' → ' + x.puesto).join('; ')}` : '0'], ['Sin firma', r.sin_firma], ['Errores', r.errores.length ? r.errores.slice(0, 3).join(' · ') : 'ninguno']]);
+      caja.innerHTML = lineas([['Personas leídas', r.leidas], ['Firmas guardadas', r.respaldadas], ['Puestos tomados', r.puestos ? `${r.puestos}: ${r.llenados.map(x => x.correo.split('@')[0] + ' → ' + x.puesto).join('; ')}` : '0'], ['Sin firma', r.sin_firma], ['Errores', r.errores.length ? r.errores.slice(0, 3).join(' · ') : 'ninguno']]);
     } else {
       const de = a => r.firmas.filter(f => f.accion === a);
       const lista = a => de(a).map(f => f.correo).slice(0, 6).join(', ');
       caja.innerHTML = lineas([
         [nombre === 'revisar' ? 'Cambiarían' : 'Escritas', nombre === 'revisar' ? r.cambiarian : `${r.escritas}${r.escritas ? ': ' + lista('escrita') : ''}`],
+        ...(r.restauradas ? [['Vueltas a poner', `${r.restauradas}: ${lista('restaurada')}`]] : []),
         ['Sin cambios', r.sin_cambios], ['Fuera del modo', r.fuera_de_modo],
         ['Datos faltantes', r.bloqueadas ? `${r.bloqueadas}: ${[...new Set(de('bloqueada').map(f => f.persona))].slice(0, 6).join(', ')}` : '0'],
         ['Sin «Enviar como»', r.no_en_gmail ? `${r.no_en_gmail}: ${lista('no_en_gmail')}` : '0'],
@@ -344,7 +437,7 @@ document.addEventListener('click', async e => {
     const c = $('r-modo');
     if (nuevo === 'todos' && !confirmarTodos) {
       confirmarTodos = true; c.hidden = false;
-      c.innerHTML = '<div class="err">Esto escribe la firma nueva a todas las direcciones que llevan firma, y reemplaza la de WiseStamp. Vuelve a dar clic en «Todos» para confirmar.</div>';
+      c.innerHTML = `<div class="err">${(estado.respaldos || []).length ? '' : 'Primero da «Respaldar firmas de hoy». '}Con «Todos», el botón «Enviar firmas a Gmail» reemplaza la firma de WiseStamp en todas las direcciones que llevan firma. Vuelve a dar clic en «Todos» para confirmar.</div>`;
       setTimeout(() => { confirmarTodos = false; }, 15000); return;
     }
     confirmarTodos = false;
@@ -384,6 +477,31 @@ document.addEventListener('click', async e => {
     finally { en.disabled = false; }
     return;
   }
+  const rg = e.target.closest('[data-regresar]');
+  if (rg) {
+    const d = estado.direcciones.find(x => x.id === rg.dataset.regresar);
+    if (!rg.dataset.seguro) { rg.dataset.seguro = '1'; rg.textContent = 'Clic otra vez para confirmar'; setTimeout(() => { if (rg.isConnected) { delete rg.dataset.seguro; rg.textContent = 'Regresar la anterior'; } }, 6000); return; }
+    rg.disabled = true; let html;
+    try { await app.llamar('firmas-sync', { accion: 'regresar', direccion_id: d.id }); html = '<div class="res">Listo: Gmail tiene otra vez la firma anterior y esta dirección ya no «Lleva firma».</div>'; await recargar(); }
+    catch (err) { html = `<div class="err">${esc(err.message)}</div>`; rg.disabled = false; }
+    const c = $('msg-' + d.id); if (c) { c.hidden = false; c.innerHTML = html; }
+    return;
+  }
+  if (e.target.closest('#ban-nuevo')) {
+    const f = $('ban-form'); f.hidden = !f.hidden;
+    if (!f.hidden) { $('bn-desde').value ||= estado.hoy; $('bn-hasta').value ||= estado.hoy; $('bn-archivo').focus(); }
+    return;
+  }
+  const sc = e.target.closest('[data-sacar]');
+  if (sc) { const c = estado.campanas.find(x => x.id === sc.dataset.c); return guardarBan(c.id, { para: c.para.filter(x => x !== sc.dataset.sacar) }); }
+  const qb = e.target.closest('[data-quitar-ban]');
+  if (qb) {
+    if (!qb.dataset.seguro) { qb.dataset.seguro = '1'; qb.textContent = 'Clic para confirmar'; setTimeout(() => { if (qb.isConnected) { delete qb.dataset.seguro; qb.textContent = 'Quitar'; } }, 6000); return; }
+    qb.disabled = true;
+    try { await app.llamar('firmas-admin', { accion: 'borrar', tipo: 'campana', id: qb.dataset.quitarBan }); await recargar(); avisoBan('Banner quitado. Da «Enviar firmas a Gmail» para que deje de salir en los correos.'); }
+    catch (err) { avisoBan(esc(err.message), true); qb.disabled = false; }
+    return;
+  }
   const ag = e.target.closest('[data-agregar]');
   if (ag) {
     const pid = ag.dataset.agregar; const correo = $('nuevo-' + pid).value.trim().toLowerCase(); const marca = $('nuevo-m-' + pid).value;
@@ -399,6 +517,15 @@ document.addEventListener('click', async e => {
 document.addEventListener('change', async e => {
   const el = e.target;
   if (el.id === 'buscar') return;
+  if (el.dataset.c) {
+    const c = estado.campanas.find(x => x.id === el.dataset.c);
+    if (el.dataset.para) return guardarBan(c.id, { para: el.checked ? [...c.para, el.dataset.para] : c.para.filter(x => x !== el.dataset.para) });
+    if (el.dataset.meter) { if (el.value) await guardarBan(c.id, { para: [...c.para, el.value] }); return; }
+    const campos = { [el.dataset.ck]: el.value.trim() }; const f = { ...c, ...campos };
+    if (!f.nombre || !f.desde || !f.hasta) { avisoBan('Falta el nombre o una fecha.', true); return pintarBanners(); }
+    if (f.hasta < f.desde) { avisoBan('La fecha «Hasta» es anterior a «Desde».', true); return pintarBanners(); }
+    return guardarBan(c.id, campos);
+  }
   if (el.dataset.p && el.dataset.k) {
     const k = el.dataset.k, v = el.type === 'checkbox' ? el.checked : el.value.trim();
     if (k === 'nombre' && !v) { el.classList.add('vacio'); return; }
@@ -428,6 +555,21 @@ document.addEventListener('change', async e => {
   }
 });
 $('buscar').addEventListener('input', () => pintarTabla());
+$('ban-form').addEventListener('submit', async e => {
+  e.preventDefault(); const b = $('bn-guardar'); const nombre = $('bn-nombre').value.trim(), desde = $('bn-desde').value, hasta = $('bn-hasta').value;
+  if (hasta < desde) return avisoBan('La fecha «Hasta» es anterior a «Desde».', true);
+  b.disabled = true;
+  try {
+    const im = await prepararImagen($('bn-archivo').files[0]);
+    const slug = nombre.normalize('NFD').replace(/[^\w\s-]/g, '').trim().toLowerCase().replace(/[\s_]+/g, '-').slice(0, 40) || 'banner';
+    const archivo = `${slug}-${Date.now().toString(36)}.${im.ext}`;
+    await app.llamar('firmas-admin', { accion: 'subir_imagen', nombre: archivo, tipo: im.tipo, base64: im.base64 });
+    await app.llamar('firmas-admin', { accion: 'guardar', tipo: 'campana', campos: { nombre, imagen: archivo, ancho: im.ancho, alto: im.alto, liga: $('bn-liga').value.trim(), desde, hasta, para: [$('bn-para').value] } });
+    e.target.reset(); e.target.hidden = true; await recargar();
+    avisoBan('Banner guardado. Se verá en los correos cuando des «Enviar firmas a Gmail».');
+  } catch (err) { avisoBan(esc(err.message), true); }
+  finally { b.disabled = false; }
+});
 
 $('entrar').addEventListener('click', async () => {
   if (!sb) { $('login-err').hidden = false; $('login-err').textContent = 'No se pudo cargar el inicio de sesión. Recarga la página.'; return; }
