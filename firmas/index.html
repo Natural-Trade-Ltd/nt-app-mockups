@@ -91,46 +91,52 @@ input[type=text],input[type=url]{background:var(--field);border:1px solid var(--
 <header>
   <div class="wrap top">
     <span class="plate"><img src="https://cytopyytymxjwvfhosvg.supabase.co/storage/v1/object/public/firmas/nt-mark.png" alt="Natural Trade"></span>
-    <div><div class="eyebrow">Natural Trade · Global Forest · Hause</div><h1>Mi firma</h1></div>
-    <div class="side" id="side" hidden><span class="who" id="who"></span><button class="btn ghost" id="salir" type="button">Salir</button></div>
+    <div><div class="eyebrow">Natural Trade · Global Forest · Hause</div><h1 data-t="titulo">Mi firma</h1></div>
+    <div class="side"><div class="seg" role="group" aria-label="Idioma / Language"><button type="button" data-idioma="es">Español</button><button type="button" data-idioma="en">English</button></div><span class="side" id="side" style="margin-left:0" hidden><span class="who" id="who"></span><button class="btn ghost" id="salir" type="button" data-t="salir">Salir</button></span></div>
   </div>
 </header>
 
 <main class="wrap">
-  <div id="v-cargando" class="cargando">Cargando…</div>
+  <div id="v-cargando" class="cargando" data-t="cargando">Cargando…</div>
 
   <section id="v-login" class="card login stack" hidden>
-    <h2>Tu firma de correo</h2>
-    <p class="muted">Entra con tu cuenta de Google de la empresa para ver tu firma y corregir tus datos. Los cambios llegan a Gmail en unos segundos.</p>
-    <div><button class="btn" id="entrar" type="button">Continuar con Google</button></div>
+    <h2 data-t="login_h">Tu firma de correo</h2>
+    <p class="muted" data-t="login_p">Entra con tu cuenta de Google de la empresa para ver tu firma y corregir tus datos. Los cambios llegan a Gmail en unos segundos.</p>
+    <div><button class="btn" id="entrar" type="button" data-t="entrar">Continuar con Google</button></div>
     <div id="login-err" class="err" hidden></div>
   </section>
 
   <section id="v-firma" hidden>
     <div class="cols">
       <div class="card stack">
-        <div><div class="eyebrow" id="hola"></div><h2>Tus datos</h2>
-          <p class="small muted" style="margin-top:4px">Revisa que todo esté bien. Al guardar, tu firma se actualiza en Gmail.</p></div>
+        <div><div class="eyebrow" id="hola"></div><h2 data-t="datos_h">Tus datos</h2>
+          <p class="small muted" style="margin-top:4px" data-t="datos_p">Revisa que todo esté bien. Al guardar, tu firma se actualiza en Gmail.</p></div>
         <div class="stack" style="gap:8px" id="bloqueados"></div>
         <div class="fields" id="editables"></div>
         <div class="bar" style="border-top:1px solid var(--line);padding-top:14px">
-          <button class="btn" id="guardar" type="button" disabled>Guardar y actualizar Gmail</button>
-          <button class="btn ghost" id="descartar" type="button" disabled>Descartar</button>
+          <button class="btn" id="guardar" type="button" data-t="guardar" disabled>Guardar y actualizar Gmail</button>
+          <button class="btn ghost" id="descartar" type="button" data-t="descartar" disabled>Descartar</button>
           <span class="small muted" id="estado-cambios">Todo guardado</span>
         </div>
         <div id="msg" hidden></div>
-        <div class="note"><b>En el celular:</b> en la app de Gmail deja vacía la «Firma móvil» (Configuración › tu cuenta › Firma móvil). Así usa esta misma firma.</div>
+        <div class="note" data-t="nota_cel"></div>
       </div>
       <div>
         <div class="pv-h">
-          <div class="field" style="min-width:0;flex:1"><label for="de">Enviar desde</label><select id="de" style="background:var(--field);border:1px solid var(--line);border-radius:12px;padding:8px 10px;max-width:100%"></select></div>
-          <div class="seg" role="group" aria-label="Ancho"><button type="button" data-w="desk" aria-pressed="true">Computadora</button><button type="button" data-w="cel" aria-pressed="false">Celular</button></div>
+          <div class="field" style="min-width:0;flex:1"><label for="de" data-t="desde">Enviar desde</label><select id="de" style="background:var(--field);border:1px solid var(--line);border-radius:12px;padding:8px 10px;max-width:100%"></select></div>
+          <div class="seg" role="group" aria-label="Ancho"><button type="button" data-w="desk" aria-pressed="true" data-t="compu">Computadora</button><button type="button" data-w="cel" aria-pressed="false" data-t="cel">Celular</button></div>
         </div>
         <div class="bar" id="chips" style="margin-bottom:10px"></div>
         <div class="gm" id="gm" data-w="desk">
-          <div class="gm-row"><b>De</b><span id="gm-de"></span></div>
-          <div class="gm-row"><b>Para</b>cliente@ejemplo.com</div>
+          <div class="gm-row"><b data-t="de">De</b><span id="gm-de"></span></div>
+          <div class="gm-row"><b data-t="para">Para</b><span data-t="ejemplo">cliente@ejemplo.com</span></div>
           <div class="gm-body"><div id="saludo"></div><div class="gm-sep">--</div><div id="firma"></div></div>
+        </div>
+        <div class="card stack" id="copia" style="margin-top:16px;gap:10px">
+          <div><h3 style="font-size:15px;font-weight:600;margin:0" data-t="copia_h"></h3><p class="small muted" style="margin:4px 0 0" data-t="copia_p"></p></div>
+          <label class="check" id="con-banner-l"><input type="checkbox" id="con-banner"> <span data-t="copia_banner"></span></label>
+          <div class="bar"><button class="btn" id="copiar" type="button" data-t="copiar"></button><a class="small" id="liga-manual" target="_blank" rel="noopener" data-t="copia_manual"></a></div>
+          <div id="copia-msg" hidden></div>
         </div>
       </div>
     </div>
@@ -147,9 +153,54 @@ const FUNCION = SUPABASE_URL + '/functions/v1/firmas-empleado';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LOCK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
-const DIS = { clasica: 'Clásica', banda: 'Banda', compacta: 'Compacta' };
+const TXT = {
+  es: { titulo: 'Mi firma', salir: 'Salir', cargando: 'Cargando…', login_h: 'Tu firma de correo', login_p: 'Entra con tu cuenta de Google de la empresa para ver tu firma y corregir tus datos. Los cambios llegan a Gmail en unos segundos.',
+    entrar: 'Continuar con Google', datos_h: 'Tus datos', datos_p: 'Revisa que todo esté bien. Al guardar, tu firma se actualiza en Gmail.', guardar: 'Guardar y actualizar Gmail', guardando: 'Guardando…', descartar: 'Descartar',
+    nota_cel: '<b>En el celular:</b> en la app de Gmail deja apagada o vacía la «Firma para móviles» (Ajustes › tu cuenta). Así usa esta misma firma.', desde: 'Enviar desde', compu: 'Computadora', cel: 'Celular', de: 'De', para: 'Para', ejemplo: 'cliente@ejemplo.com',
+    copia_h: '¿Usas Outlook o Mail?', copia_p: 'En Gmail tu firma se pone sola. En Outlook o en Mail de Mac tienes que pegarla tú, y volver a pegarla cada vez que cambies tus datos.', copia_banner: 'Incluir el banner de temporada (ahí no se quita solo)', copiar: 'Copiar mi firma', copia_manual: 'Ver cómo pegarla',
+    copiada: 'Firma copiada. Pégala en la configuración de firmas de tu programa de correo con Ctrl+V (en Mac, ⌘V).', copia_mal: 'Tu navegador no dejó copiar. Selecciona la firma de arriba con el mouse y cópiala.', copia_guarda: 'Primero guarda tus cambios y luego copia la firma.', copia_falta: 'A tu firma le falta el nombre o el puesto. Complétalo antes de copiarla.',
+    hola: 'Hola, ', bienvenido: 'bienvenido', admin: 'Lo cambia Administración', nombre: 'Nombre', puesto: 'Puesto', puesto_falta: 'Puesto (falta: sin él tu firma no se publica)', puesto_ej: 'Ej. Trader', falta: 'Falta', falta_aviso: 'Falta. Ya le avisamos a Administración.', correos: 'Tus correos', correo: 'Tu correo',
+    telefono: 'Teléfono de oficina', celular: 'Celular', extension: 'Extensión', linkedin: 'Tu LinkedIn (opcional)', linkedin_ej: 'https://www.linkedin.com/in/tu-nombre', mostrar: 'Mostrar mi celular en la firma', diseno: 'Diseño', clasica: 'Clásica', banda: 'Banda', compacta: 'Compacta', sin_campos: 'Administración no dejó campos editables.',
+    sin_firma: 'Todavía no tienes una firma asignada. Avísale a Administración.', no_gmail: 'Este correo todavía no está en tu Gmail como «Enviar como»', en_gmail: 'En Gmail desde ', aun_no: 'Aún no está en Gmail', pronto: 'El sistema arranca pronto para tu cuenta', con_cambios: 'Tienes cambios sin guardar', sin_cambios: 'Todo guardado' },
+  en: { titulo: 'My signature', salir: 'Sign out', cargando: 'Loading…', login_h: 'Your email signature', login_p: 'Sign in with your company Google account to see your signature and correct your details. Changes reach Gmail in a few seconds.',
+    entrar: 'Continue with Google', datos_h: 'Your details', datos_p: 'Check that everything is right. When you save, your signature is updated in Gmail.', guardar: 'Save and update Gmail', guardando: 'Saving…', descartar: 'Discard',
+    nota_cel: '<b>On your phone:</b> in the Gmail app, leave “Mobile Signature” off or empty (Settings › your account). It will then use this same signature.', desde: 'Send from', compu: 'Computer', cel: 'Phone', de: 'From', para: 'To', ejemplo: 'customer@example.com',
+    copia_h: 'Do you use Outlook or Apple Mail?', copia_p: 'In Gmail your signature appears by itself. In Outlook or Mail on a Mac you have to paste it yourself, and paste it again every time you change your details.', copia_banner: 'Include the seasonal banner (it will not remove itself there)', copiar: 'Copy my signature', copia_manual: 'How to paste it',
+    copiada: 'Signature copied. Paste it in the signature settings of your mail app with Ctrl+V (⌘V on a Mac).', copia_mal: 'Your browser blocked the copy. Select the signature above with the mouse and copy it.', copia_guarda: 'Save your changes first, then copy the signature.', copia_falta: 'Your signature is missing the name or the title. Complete it before copying.',
+    hola: 'Hello, ', bienvenido: 'welcome', admin: 'Changed by Administration', nombre: 'Name', puesto: 'Title', puesto_falta: 'Title (missing: your signature is not published without it)', puesto_ej: 'e.g. Trader', falta: 'Missing', falta_aviso: 'Missing. Administration has been notified.', correos: 'Your addresses', correo: 'Your address',
+    telefono: 'Office phone', celular: 'Mobile', extension: 'Extension', linkedin: 'Your LinkedIn (optional)', linkedin_ej: 'https://www.linkedin.com/in/your-name', mostrar: 'Show my mobile number in the signature', diseno: 'Layout', clasica: 'Classic', banda: 'Band', compacta: 'Compact', sin_campos: 'Administration left no editable fields.',
+    sin_firma: 'You do not have a signature yet. Please tell Administration.', no_gmail: 'This address is not in your Gmail as “Send mail as” yet', en_gmail: 'In Gmail since ', aun_no: 'Not in Gmail yet', pronto: 'The system starts soon for your account', con_cambios: 'You have unsaved changes', sin_cambios: 'All saved' },
+};
+/** Mensajes del servidor (llegan en español) */
+const SERVIDOR = {
+  'Listo. Tu firma ya está actualizada en Gmail.': 'Done. Your signature is now updated in Gmail.',
+  'Guardado. Tu firma se publica cuando Administración complete tu nombre y puesto.': 'Saved. Your signature will be published once Administration completes your name and title.',
+  'Guardado. Tu firma se va a publicar cuando arranque el sistema para tu cuenta.': 'Saved. Your signature will be published when the system starts for your account.',
+  'Guardado, pero Gmail no aceptó el cambio. Ya le avisamos a Administración.': 'Saved, but Gmail did not accept the change. Administration has been notified.',
+  'Guardado.': 'Saved.', 'No había cambios.': 'There were no changes.',
+  'Escribe tu puesto. Sin puesto tu firma no se publica.': 'Enter your title. Your signature is not published without it.',
+  'El puesto es muy largo o tiene caracteres raros.': 'The title is too long or has invalid characters.',
+  'El celular solo puede llevar números, espacios, paréntesis, + y guiones.': 'The mobile number can only have digits, spaces, parentheses, + and hyphens.',
+  'El teléfono solo puede llevar números, espacios, paréntesis, + y guiones.': 'The phone can only have digits, spaces, parentheses, + and hyphens.',
+  'La extensión es muy larga o tiene caracteres raros.': 'The extension is too long or has invalid characters.',
+  'Pega la liga completa de tu perfil, por ejemplo https://www.linkedin.com/in/tu-nombre': 'Paste the full link to your profile, for example https://www.linkedin.com/in/your-name',
+  'Tu sesión venció. Vuelve a entrar.': 'Your session expired. Please sign in again.',
+  'No encontramos tu cuenta en el sistema de firmas. Avísale a Administración.': 'We could not find your account in the signature system. Please tell Administration.',
+  'Algo falló de nuestro lado. Intenta de nuevo en un momento.': 'Something failed on our side. Please try again in a moment.',
+};
+const MANUAL = 'https://natural-trade-ltd.github.io/nt-app-mockups/guias/mi-firma/';
+let idioma = (() => { try { const g = new URLSearchParams(location.search).get('lang') || localStorage.getItem('firma-idioma'); if (g === 'es' || g === 'en') return g; } catch { /* sin almacenamiento */ } return /^es/i.test(navigator.language || 'es') ? 'es' : 'en'; })();
+const T = k => TXT[idioma][k] ?? k;
+const S = m => idioma === 'en' ? SERVIDOR[m] || m : m;
+function traducir() {
+  document.documentElement.lang = idioma; document.title = T('titulo') + ' · Natural Trade';
+  for (const e of document.querySelectorAll('[data-t]')) { const v = T(e.dataset.t); if (v.includes('<b>')) e.innerHTML = v; else e.textContent = v; }
+  for (const b of document.querySelectorAll('[data-idioma]')) b.setAttribute('aria-pressed', b.dataset.idioma === idioma);
+  $('liga-manual').href = MANUAL + (idioma === 'en' ? '#en-outlook' : '#es-outlook');
+}
 
 const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, LLAVE_PUBLICA, { auth: { flowType: 'pkce', persistSession: true, detectSessionInUrl: true } }) : null;
+traducir();
 let datos = null, borrador = null, sel = 0, tPrev = null;
 
 const app = window.firmasApp = {
@@ -176,21 +227,21 @@ function mostrar(d, conservarBorrador) {
   if (!conservarBorrador) borrador = { ...d.persona };
   vista('firma');
   $('side').hidden = false; $('who').textContent = d.persona.correo;
-  $('hola').textContent = 'Hola, ' + ((d.persona.nombre || '').split(' ')[0] || 'bienvenido');
-  const lock = (t, v) => `<div class="locked"><div style="min-width:0"><div class="lbl">${t}</div><div class="v">${v}</div></div><span class="why">${LOCK} Lo cambia Administración</span></div>`;
-  $('bloqueados').innerHTML = lock('Nombre', esc(d.persona.nombre) || '<span style="color:var(--riesgo)">Falta</span>')
-    + (d.editables.includes('puesto') ? '' : lock('Puesto', esc(d.persona.puesto) || '<span style="color:var(--riesgo)">Falta. Ya le avisamos a Administración.</span>'))
-    + lock(d.firmas.length > 1 ? 'Tus correos' : 'Tu correo', d.firmas.map(f => `${esc(f.correo)} <span class="small muted">· ${esc(f.marca)}</span>`).join('<br>') || esc(d.persona.correo));
+  $('hola').textContent = T('hola') + ((d.persona.nombre || '').split(' ')[0] || T('bienvenido'));
+  const lock = (t, v) => `<div class="locked"><div style="min-width:0"><div class="lbl">${t}</div><div class="v">${v}</div></div><span class="why">${LOCK} ${T('admin')}</span></div>`;
+  $('bloqueados').innerHTML = lock(T('nombre'), esc(d.persona.nombre) || `<span style="color:var(--riesgo)">${T('falta')}</span>`)
+    + (d.editables.includes('puesto') ? '' : lock(T('puesto'), esc(d.persona.puesto) || `<span style="color:var(--riesgo)">${T('falta_aviso')}</span>`))
+    + lock(d.firmas.length > 1 ? T('correos') : T('correo'), d.firmas.map(f => `${esc(f.correo)} <span class="small muted">· ${esc(f.marca)}</span>`).join('<br>') || esc(d.persona.correo));
   const E = d.editables, b = borrador, h = [];
   const inp = (k, label, ph, tipo = 'text', full = false) => `<div class="field${full ? ' full' : ''}"><label for="f-${k}">${label}</label><input id="f-${k}" data-k="${k}" type="${tipo}" value="${esc(b[k])}" placeholder="${esc(ph)}" autocomplete="off"></div>`;
-  if (E.includes('puesto')) h.push(inp('puesto', b.puesto ? 'Puesto' : 'Puesto (falta: sin él tu firma no se publica)', 'Ej. Trader', 'text', true));
-  if (E.includes('telefono')) h.push(inp('telefono', 'Teléfono de oficina', '(000) 000 0000'));
-  if (E.includes('celular')) h.push(inp('celular', 'Celular', '(000) 000 0000'));
-  if (E.includes('extension')) h.push(inp('extension', 'Extensión', 'Ej. 1009'));
-  if (E.includes('linkedin')) h.push(inp('linkedin', 'Tu LinkedIn (opcional)', 'https://www.linkedin.com/in/tu-nombre', 'url', true));
-  if (E.includes('mostrar_celular')) h.push(`<label class="check full"><input type="checkbox" id="f-mostrar_celular" data-k="mostrar_celular"${b.mostrar_celular ? ' checked' : ''}> Mostrar mi celular en la firma</label>`);
-  if (E.includes('diseno')) h.push(`<div class="field full"><span class="lbl">Diseño</span><div class="seg" role="group" aria-label="Diseño">${Object.keys(DIS).map(k => `<button type="button" data-dis="${k}" aria-pressed="${b.diseno === k}">${DIS[k]}</button>`).join('')}</div></div>`);
-  $('editables').innerHTML = h.join('') || '<p class="small muted full">Administración no dejó campos editables.</p>';
+  if (E.includes('puesto')) h.push(inp('puesto', b.puesto ? T('puesto') : T('puesto_falta'), T('puesto_ej'), 'text', true));
+  if (E.includes('telefono')) h.push(inp('telefono', T('telefono'), '(000) 000 0000'));
+  if (E.includes('celular')) h.push(inp('celular', T('celular'), '(000) 000 0000'));
+  if (E.includes('extension')) h.push(inp('extension', T('extension'), '1009'));
+  if (E.includes('linkedin')) h.push(inp('linkedin', T('linkedin'), T('linkedin_ej'), 'url', true));
+  if (E.includes('mostrar_celular')) h.push(`<label class="check full"><input type="checkbox" id="f-mostrar_celular" data-k="mostrar_celular"${b.mostrar_celular ? ' checked' : ''}> ${T('mostrar')}</label>`);
+  if (E.includes('diseno')) h.push(`<div class="field full"><span class="lbl">${T('diseno')}</span><div class="seg" role="group" aria-label="${T('diseno')}">${['clasica', 'banda', 'compacta'].map(k => `<button type="button" data-dis="${k}" aria-pressed="${b.diseno === k}">${T(k)}</button>`).join('')}</div></div>`);
+  $('editables').innerHTML = h.join('') || `<p class="small muted full">${T('sin_campos')}</p>`;
   const de = $('de');
   if (sel >= d.firmas.length) sel = 0;
   de.innerHTML = d.firmas.map((f, i) => `<option value="${i}"${i === sel ? ' selected' : ''}>${esc(f.correo)}</option>`).join('');
@@ -199,25 +250,51 @@ function mostrar(d, conservarBorrador) {
 
 function pintarFirma() {
   const f = datos.firmas[sel];
-  if (!f) { $('firma').innerHTML = '<p class="muted">Todavía no tienes una firma asignada. Avísale a Administración.</p>'; $('chips').innerHTML = ''; return; }
+  if (!f) { $('firma').innerHTML = `<p class="muted">${T('sin_firma')}</p>`; $('chips').innerHTML = ''; $('copia').hidden = true; return; }
+  $('copia').hidden = false; $('con-banner-l').hidden = !/border-radius:8px/.test(f.html); $('copia-msg').hidden = true;
   $('gm-de').textContent = f.correo;
   $('saludo').innerHTML = /global/i.test(f.marca) ? 'Buen día,<br><br>Quedo atento a sus comentarios.<br><br>Saludos,' : 'Hi,<br><br>Following up on our conversation.<br><br>Best regards,';
-  $('firma').innerHTML = f.html;
+  $('firma').replaceChildren(firmaLimpia(f.html, true));   // como llega al correo: sin íconos de redes que no tienen liga
   const chips = [];
-  if (f.en_gmail === false) chips.push('<span class="chip alerta">Este correo todavía no está en tu Gmail como «Enviar como»</span>');
-  else if (f.sincronizada) chips.push(`<span class="chip ok">En Gmail desde ${new Date(f.sincronizada).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' })}</span>`);
-  else chips.push('<span class="chip info">Aún no está en Gmail</span>');
-  if (datos.modo === 'apagado' || (datos.modo === 'piloto' && !datos.en_piloto)) chips.push('<span class="chip">El sistema arranca pronto para tu cuenta</span>');
+  if (f.en_gmail === false) chips.push(`<span class="chip alerta">${T('no_gmail')}</span>`);
+  else if (f.sincronizada) chips.push(`<span class="chip ok">${T('en_gmail')}${new Date(f.sincronizada).toLocaleString(idioma === 'en' ? 'en-CA' : 'es-MX', { dateStyle: 'medium', timeStyle: 'short' })}</span>`);
+  else chips.push(`<span class="chip info">${T('aun_no')}</span>`);
+  if (datos.modo === 'apagado' || (datos.modo === 'piloto' && !datos.en_piloto)) chips.push(`<span class="chip">${T('pronto')}</span>`);
   $('chips').innerHTML = chips.join('');
 }
 
 function pintarBotones() {
   const n = Object.keys(cambios()).length;
   $('guardar').disabled = !n; $('descartar').disabled = !n;
-  $('estado-cambios').textContent = n ? 'Tienes cambios sin guardar' : 'Todo guardado';
+  $('estado-cambios').textContent = n ? T('con_cambios') : T('sin_cambios');
 }
 
-function aviso(texto, tipo) { const m = $('msg'); m.className = tipo === 'error' ? 'err' : 'okmsg'; m.textContent = texto; m.hidden = !texto; }
+function aviso(texto, tipo) { const m = $('msg'); m.className = tipo === 'error' ? 'err' : 'okmsg'; m.textContent = S(texto); m.hidden = !texto; }
+
+/** La firma tal como va en un correo: sin marcas de la vista previa y, si no se pide, sin banner */
+function firmaLimpia(html, conBanner) {
+  const c = document.createElement('div'); c.innerHTML = html;
+  for (const i of c.querySelectorAll('img')) if (/opacity:\s*0?\.35/.test(i.getAttribute('style') || '')) i.closest('td')?.remove();
+  for (const x of c.querySelectorAll('table')) if (!x.querySelector('td')) x.remove();
+  if (!conBanner) for (const i of c.querySelectorAll('img')) if (/border-radius:8px/.test(i.getAttribute('style') || '')) (i.closest('div') || i).remove();
+  return c;
+}
+async function copiarFirma() {
+  const m = $('copia-msg'); const decir = (k, mal) => { m.className = mal ? 'err' : 'okmsg'; m.textContent = T(k); m.hidden = false; };
+  if (Object.keys(cambios()).length) return decir('copia_guarda', true);
+  if (datos.faltan?.length) return decir('copia_falta', true);
+  const c = firmaLimpia(datos.firmas[sel].html, $('con-banner').checked); const html = c.innerHTML;
+  const ta = document.createElement('textarea'); ta.innerHTML = html.replace(/<\/(div|p|tr|table)>/gi, '\n').replace(/<[^>]+>/g, '');
+  const texto = ta.value.split('\n').map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n');
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([texto], { type: 'text/plain' }) })]);
+    return decir('copiada');
+  } catch { /* navegadores sin ClipboardItem: se copia con selección */ }
+  c.style.cssText = 'position:fixed;left:0;top:0;opacity:.01;background:#fff'; document.body.append(c);
+  const s = getSelection(), r = document.createRange(); r.selectNodeContents(c); s.removeAllRanges(); s.addRange(r);
+  let ok = false; try { ok = document.execCommand('copy'); } catch { /* se avisa abajo */ }
+  s.removeAllRanges(); c.remove(); decir(ok ? 'copiada' : 'copia_mal', !ok);
+}
 
 async function vistaPrevia() {
   clearTimeout(tPrev);
@@ -234,6 +311,9 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => { if (e.target.type === 'checkbox' && e.target.dataset?.k) e.target.dispatchEvent(new Event('input', { bubbles: true })); });
 document.addEventListener('click', async e => {
+  const id = e.target.closest('[data-idioma]');
+  if (id) { idioma = id.dataset.idioma; try { localStorage.setItem('firma-idioma', idioma); } catch { /* sin almacenamiento */ } traducir(); if (datos) { aviso(''); mostrar(datos, true); } return; }
+  if (e.target.closest('#copiar')) return copiarFirma();
   const dis = e.target.closest('[data-dis]');
   if (dis && borrador) { borrador.diseno = dis.dataset.dis; for (const x of dis.parentElement.children) x.setAttribute('aria-pressed', x === dis); pintarBotones(); vistaPrevia(); return; }
   const w = e.target.closest('[data-w]');
@@ -242,10 +322,10 @@ document.addEventListener('click', async e => {
 $('de').addEventListener('change', e => { sel = +e.target.value; pintarFirma(); });
 $('descartar').addEventListener('click', () => { borrador = { ...datos.persona }; mostrar(datos); vistaPrevia(); aviso(''); });
 $('guardar').addEventListener('click', async () => {
-  const b = $('guardar'); b.disabled = true; b.textContent = 'Guardando…';
+  const b = $('guardar'); b.disabled = true; b.textContent = T('guardando');
   try { const d = await app.api('guardar', cambios()); mostrar(d); aviso(d.mensaje || 'Guardado.'); }
   catch (e) { aviso(e.message, 'error'); pintarBotones(); }
-  finally { b.textContent = 'Guardar y actualizar Gmail'; }
+  finally { b.textContent = T('guardar'); }
 });
 $('entrar').addEventListener('click', async () => {
   if (!sb) { $('login-err').hidden = false; $('login-err').textContent = 'No se pudo cargar el inicio de sesión. Revisa tu conexión y recarga.'; return; }
@@ -261,7 +341,7 @@ async function arrancar() {
   try { mostrar(await app.api('ver')); }
   catch (e) {
     vista('login');
-    $('login-err').hidden = false; $('login-err').textContent = e.message;
+    $('login-err').hidden = false; $('login-err').textContent = S(e.message);
     if (e.estado === 401) await sb.auth.signOut();
   }
 }
