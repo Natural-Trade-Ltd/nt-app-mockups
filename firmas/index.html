@@ -110,7 +110,7 @@ input[type=text],input[type=url]{background:var(--field);border:1px solid var(--
     <div class="cols">
       <div class="card stack">
         <div><div class="eyebrow" id="hola"></div><h2 data-t="datos_h">Tus datos</h2>
-          <p class="small muted" style="margin-top:4px" data-t="datos_p">Revisa que todo esté bien. Al guardar, tu firma se actualiza en Gmail.</p></div>
+          <p class="small muted" style="margin-top:4px" data-t="datos_p"></p></div>
         <div class="stack" style="gap:8px" id="bloqueados"></div>
         <div class="fields" id="editables"></div>
         <div class="bar" style="border-top:1px solid var(--line);padding-top:14px">
@@ -118,6 +118,7 @@ input[type=text],input[type=url]{background:var(--field);border:1px solid var(--
           <button class="btn ghost" id="descartar" type="button" data-t="descartar" disabled>Descartar</button>
           <span class="small muted" id="estado-cambios">Todo guardado</span>
         </div>
+        <p class="small muted" id="activa" hidden></p>
         <div id="msg" hidden></div>
         <div class="note" data-t="nota_cel"></div>
       </div>
@@ -155,21 +156,21 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const LOCK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 const TXT = {
   es: { titulo: 'Mi firma', salir: 'Salir', cargando: 'Cargando…', login_h: 'Tu firma de correo', login_p: 'Entra con tu cuenta de Google de la empresa para ver tu firma y corregir tus datos. Los cambios llegan a Gmail en unos segundos.',
-    entrar: 'Continuar con Google', datos_h: 'Tus datos', datos_p: 'Revisa que todo esté bien. Al guardar, tu firma se actualiza en Gmail.', guardar: 'Guardar y actualizar Gmail', guardando: 'Guardando…', descartar: 'Descartar',
+    entrar: 'Continuar con Google', datos_h: 'Tus datos', datos_p: 'Si todo está bien, no tienes que hacer nada: no hay que confirmar. Si cambias algo, guarda al final.', guardar: 'Guardar y actualizar Gmail', guardando: 'Guardando…', descartar: 'Descartar',
     nota_cel: '<b>En el celular:</b> en la app de Gmail deja apagada o vacía la «Firma para móviles» (Ajustes › tu cuenta). Así usa esta misma firma.', desde: 'Enviar desde', compu: 'Computadora', cel: 'Celular', de: 'De', para: 'Para', ejemplo: 'cliente@ejemplo.com',
     copia_h: '¿Usas Outlook o Mail?', copia_p: 'En Gmail tu firma se pone sola. En Outlook o en Mail de Mac tienes que pegarla tú, y volver a pegarla cada vez que cambies tus datos.', copia_banner: 'Incluir el banner de temporada (ahí no se quita solo)', copiar: 'Copiar mi firma', copia_manual: 'Ver cómo pegarla',
     copiada: 'Firma copiada. Pégala en la configuración de firmas de tu programa de correo con Ctrl+V (en Mac, ⌘V).', copia_mal: 'Tu navegador no dejó copiar. Selecciona la firma de arriba con el mouse y cópiala.', copia_guarda: 'Primero guarda tus cambios y luego copia la firma.', copia_falta: 'A tu firma le falta el nombre o el puesto. Complétalo antes de copiarla.',
     hola: 'Hola, ', bienvenido: 'bienvenido', admin: 'Lo cambia Administración', nombre: 'Nombre', puesto: 'Puesto', puesto_falta: 'Puesto (falta: sin él tu firma no se publica)', puesto_ej: 'Ej. Trader', falta: 'Falta', falta_aviso: 'Falta. Ya le avisamos a Administración.', correos: 'Tus correos', correo: 'Tu correo',
     telefono: 'Teléfono de oficina', celular: 'Celular', extension: 'Extensión', linkedin: 'Tu LinkedIn (opcional)', linkedin_ej: 'https://www.linkedin.com/in/tu-nombre', mostrar: 'Mostrar mi celular en la firma', diseno: 'Diseño', clasica: 'Clásica', banda: 'Banda', compacta: 'Compacta', sin_campos: 'Administración no dejó campos editables.',
-    sin_firma: 'Todavía no tienes una firma asignada. Avísale a Administración.', no_gmail: 'Este correo todavía no está en tu Gmail como «Enviar como»', en_gmail: 'En Gmail desde ', aun_no: 'Aún no está en Gmail', pronto: 'El sistema arranca pronto para tu cuenta', con_cambios: 'Tienes cambios sin guardar', sin_cambios: 'Todo guardado' },
+    sin_firma: 'Todavía no tienes una firma asignada. Avísale a Administración.', no_gmail: 'Este correo todavía no está en tu Gmail como «Enviar como»', en_gmail: 'En Gmail desde ', aun_no: 'Aún no está en Gmail', pronto: 'El sistema arranca pronto para tu cuenta', con_cambios: 'Tienes cambios sin guardar', sin_cambios: 'Sin cambios por guardar', activa: 'Tu firma ya está puesta en Gmail. El botón «Guardar» se activa cuando cambias algo.' },
   en: { titulo: 'My signature', salir: 'Sign out', cargando: 'Loading…', login_h: 'Your email signature', login_p: 'Sign in with your company Google account to see your signature and correct your details. Changes reach Gmail in a few seconds.',
-    entrar: 'Continue with Google', datos_h: 'Your details', datos_p: 'Check that everything is right. When you save, your signature is updated in Gmail.', guardar: 'Save and update Gmail', guardando: 'Saving…', descartar: 'Discard',
+    entrar: 'Continue with Google', datos_h: 'Your details', datos_p: 'If everything is right, you are done: there is nothing to confirm. If you change something, save at the bottom.', guardar: 'Save and update Gmail', guardando: 'Saving…', descartar: 'Discard',
     nota_cel: '<b>On your phone:</b> in the Gmail app, leave “Mobile Signature” off or empty (Settings › your account). It will then use this same signature.', desde: 'Send from', compu: 'Computer', cel: 'Phone', de: 'From', para: 'To', ejemplo: 'customer@example.com',
     copia_h: 'Do you use Outlook or Apple Mail?', copia_p: 'In Gmail your signature appears by itself. In Outlook or Mail on a Mac you have to paste it yourself, and paste it again every time you change your details.', copia_banner: 'Include the seasonal banner (it will not remove itself there)', copiar: 'Copy my signature', copia_manual: 'How to paste it',
     copiada: 'Signature copied. Paste it in the signature settings of your mail app with Ctrl+V (⌘V on a Mac).', copia_mal: 'Your browser blocked the copy. Select the signature above with the mouse and copy it.', copia_guarda: 'Save your changes first, then copy the signature.', copia_falta: 'Your signature is missing the name or the title. Complete it before copying.',
     hola: 'Hello, ', bienvenido: 'welcome', admin: 'Changed by Administration', nombre: 'Name', puesto: 'Title', puesto_falta: 'Title (missing: your signature is not published without it)', puesto_ej: 'e.g. Trader', falta: 'Missing', falta_aviso: 'Missing. Administration has been notified.', correos: 'Your addresses', correo: 'Your address',
     telefono: 'Office phone', celular: 'Mobile', extension: 'Extension', linkedin: 'Your LinkedIn (optional)', linkedin_ej: 'https://www.linkedin.com/in/your-name', mostrar: 'Show my mobile number in the signature', diseno: 'Layout', clasica: 'Classic', banda: 'Band', compacta: 'Compact', sin_campos: 'Administration left no editable fields.',
-    sin_firma: 'You do not have a signature yet. Please tell Administration.', no_gmail: 'This address is not in your Gmail as “Send mail as” yet', en_gmail: 'In Gmail since ', aun_no: 'Not in Gmail yet', pronto: 'The system starts soon for your account', con_cambios: 'You have unsaved changes', sin_cambios: 'All saved' },
+    sin_firma: 'You do not have a signature yet. Please tell Administration.', no_gmail: 'This address is not in your Gmail as “Send mail as” yet', en_gmail: 'In Gmail since ', aun_no: 'Not in Gmail yet', pronto: 'The system starts soon for your account', con_cambios: 'You have unsaved changes', sin_cambios: 'No changes to save', activa: 'Your signature is already in Gmail. The “Save” button turns on when you change something.' },
 };
 /** Mensajes del servidor (llegan en español) */
 const SERVIDOR = {
@@ -267,6 +268,7 @@ function pintarBotones() {
   const n = Object.keys(cambios()).length;
   $('guardar').disabled = !n; $('descartar').disabled = !n;
   $('estado-cambios').textContent = n ? T('con_cambios') : T('sin_cambios');
+  $('activa').hidden = !!n || !datos.firmas.some(f => f.sincronizada); $('activa').textContent = T('activa');
 }
 
 function aviso(texto, tipo) { const m = $('msg'); m.className = tipo === 'error' ? 'err' : 'okmsg'; m.textContent = S(texto); m.hidden = !texto; }
