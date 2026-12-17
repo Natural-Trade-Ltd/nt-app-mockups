@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-11-23",
+  "actualizado": "2026-12-17",
   "guias": [
     {
       "id": "activar-ofertas",
@@ -27,6 +27,15 @@
       "para": "trader",
       "minutos": 6,
       "publicada": "2026-11-23"
+    },
+    {
+      "id": "acceso-contacto",
+      "titulo": "Da acceso a un contacto y ayúdalo a entrar",
+      "resumen": "Cómo dar acceso a una persona de tu cliente, qué le llega, un mensaje listo para WhatsApp y qué hacer si no puede entrar.",
+      "url": "https://natural-trade-ltd.github.io/nt-app-mockups/guias/acceso-contacto/",
+      "para": "trader",
+      "minutos": 3,
+      "publicada": "2026-12-17"
     }
   ]
 }
